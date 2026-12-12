@@ -2,7 +2,7 @@
 
 **Multips2** es un fork de [PCSX2](https://github.com/PCSX2/pcsx2) que añade **juego en red P2P (netplay)**: juega con un amigo a distancia los juegos de PS2 que tienen multijugador local (coop o versus) como si estuvieran en el mismo sofá, y comparte partidas de juegos de un jugador.
 
-> Estado: **en desarrollo** (fase 0). Todavía no hay versión jugable.
+> Estado: **en desarrollo**. Primera versión de juego en red local (2 jugadores) en pruebas, en la rama `netplay-fase2`.
 
 ## Cómo funciona (resumen)
 - Un jugador **crea la sala** (host) y el otro **se une** directo, sin servidor.
@@ -11,6 +11,7 @@
 
 Diseño completo y plan por fases: [docs/multips2/DISENO-Y-PLAN.md](docs/multips2/DISENO-Y-PLAN.md)
 Compilar en Windows: [docs/multips2/COMPILAR-WINDOWS.md](docs/multips2/COMPILAR-WINDOWS.md)
+**Cómo jugar en red:** [docs/multips2/NETPLAY.md](docs/multips2/NETPLAY.md)
 
 ## Importante
 - Este proyecto **no incluye ni enlaza BIOS ni juegos**. Debes usar los tuyos, obtenidos de tu propia consola y tus propios discos.
