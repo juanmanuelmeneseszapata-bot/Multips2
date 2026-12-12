@@ -31,6 +31,7 @@
 #include "R3000A.h"
 #include "R5900.h"
 #include "Recording/InputRecording.h"
+#include "Recording/Netplay.h"
 #include "Recording/InputRecordingControls.h"
 #include "SIO/Memcard/MemoryCardFile.h"
 #include "SIO/Pad/Pad.h"
@@ -1697,6 +1698,8 @@ void VMManager::Shutdown(bool save_resume_state)
 
 	SetTimerResolutionIncreased(false);
 
+	Netplay::Shutdown();
+
 	// sync everything
 	if (THREAD_VU1)
 		vu1Thread.WaitVU();
@@ -2977,6 +2980,9 @@ void VMManager::Internal::PollInputOnCPUThread()
 {
 	Host::PumpMessagesOnCPUThread();
 	InputManager::PollSources();
+
+	// Multips2: exchange inputs with the other PC and override both pads (no-op if netplay is off).
+	Netplay::OnFrame();
 
 	if (EmuConfig.EnableRecordingTools)
 	{
