@@ -10,6 +10,10 @@
 // Optional MULTIPS2_DELAY=<frames> (default 3). Both PCs must use the same value.
 namespace Netplay
 {
+	// Called once per frame, right before the input sources are polled.
+	// Restores the real local pad state that OnFrame() overwrote, so polling only applies real changes.
+	void BeforePoll();
+
 	// Called once per frame, right after the local pads were polled.
 	void OnFrame();
 

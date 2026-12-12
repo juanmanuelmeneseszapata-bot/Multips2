@@ -73,6 +73,9 @@ namespace Netplay
 	static sockaddr_in s_peer = {};
 	static std::map<u32, Input> s_local;
 	static std::map<u32, Input> s_remote;
+	// Real (physical) state of each pad before we overrode it, see BeforePoll().
+	static Input s_real_pad[2] = {};
+	static bool s_have_real = false;
 
 	static Input NeutralInput()
 	{
@@ -271,8 +274,14 @@ namespace Netplay
 
 		const u32 frame = s_frame++;
 
+		// Remember the real pad state; it is restored before the next poll because input
+		// sources only report changes and would otherwise build on top of our override.
+		s_real_pad[0] = Serialize(PadData(0, 0));
+		s_real_pad[1] = Serialize(PadData(1, 0));
+		s_have_real = true;
+
 		// Local input captured now is played s_delay frames later on both PCs.
-		s_local[frame + s_delay] = Serialize(PadData(0, 0));
+		s_local[frame + s_delay] = s_real_pad[0];
 
 		Input local_now = NeutralInput();
 		Input remote_now = NeutralInput();
@@ -324,8 +333,17 @@ namespace Netplay
 		}
 	}
 
+	void BeforePoll()
+	{
+		if (s_state != State::Running || !s_have_real)
+			return;
+		PadData(0, 0, s_real_pad[0]).OverrideActualController();
+		PadData(1, 0, s_real_pad[1]).OverrideActualController();
+	}
+
 	void Shutdown()
 	{
+		s_have_real = false;
 		CloseSocket();
 		s_state = State::Uninitialized;
 		s_peer_known = false;

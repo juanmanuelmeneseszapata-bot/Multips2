@@ -2979,6 +2979,7 @@ void VMManager::Internal::VSyncOnCPUThread()
 void VMManager::Internal::PollInputOnCPUThread()
 {
 	Host::PumpMessagesOnCPUThread();
+	Netplay::BeforePoll();
 	InputManager::PollSources();
 
 	// Multips2: exchange inputs with the other PC and override both pads (no-op if netplay is off).
