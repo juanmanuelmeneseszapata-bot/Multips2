@@ -37,8 +37,7 @@ namespace Netplay
 		virtual std::string Describe() const = 0;
 	};
 
-	// TODO(NEMOTRON-2): move the raw UDP socket code from Netplay.cpp into a class implementing
-	// Transport (file NetplayUdpTransport.cpp). host: bind_port and learn the peer from the first packet;
-	// join: send to ip:port. Behaviour must stay identical to fase 2 (LAN and Tailscale keep working).
+	// Plain UDP (LAN, Tailscale). Host: bind_port, empty peer_ip, learns the peer from the first datagram.
+	// Join: bind_port 0 and the host's ip:port. Returns nullptr and sets *error on failure.
 	std::unique_ptr<Transport> CreateUdpTransport(u16 bind_port, const std::string& peer_ip, u16 peer_port, std::string* error);
 } // namespace Netplay
