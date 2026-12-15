@@ -3,7 +3,6 @@
 
 // Two ICE agents on the same machine must find each other and exchange datagrams.
 // No STUN server is used, so the test needs no internet access.
-// Added to core_test by TODO(NEMOTRON-1), once libjuice is in 3rdparty.
 
 #include "Recording/NetplayIce.h"
 

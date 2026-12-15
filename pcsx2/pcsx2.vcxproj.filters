@@ -1142,6 +1142,9 @@
     <ClCompile Include="Recording\Netplay.cpp">
       <Filter>Tools\Input Recording</Filter>
     </ClCompile>
+    <ClCompile Include="Recording\NetplayIce.cpp">
+      <Filter>Tools\Input Recording</Filter>
+    </ClCompile>
     <ClCompile Include="Recording\NetplayLobby.cpp">
       <Filter>Tools\Input Recording</Filter>
     </ClCompile>

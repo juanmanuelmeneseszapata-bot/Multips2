@@ -972,6 +972,7 @@ set(pcsx2RecordingSources
 	${rec_src}/InputRecordingControls.cpp
 	${rec_src}/InputRecordingFile.cpp
 	${rec_src}/Netplay.cpp
+	${rec_src}/NetplayIce.cpp
 	${rec_src}/NetplayLobby.cpp
 	${rec_src}/NetplayRoomCode.cpp
 	${rec_src}/PadData.cpp
@@ -1174,6 +1175,7 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
 	SoundTouch::SoundTouch
 	PNG::PNG
 	LZMA::LZMA
+	LibJuice::LibJuice
 	Zstd::Zstd
 	demanglegnu
 	ccc

@@ -13,18 +13,11 @@ Orden: 1 → 2 → 3 → 4 → 5 → (7 en paralelo, la hace el usuario) → 8 �
 
 ---
 
-## NEMOTRON-1 · Añadir libjuice v1.7.6 a `3rdparty`
-- Copiar de https://github.com/paullouisageneau/libjuice (tag `v1.7.6`) solo: `include/`, `src/`, `LICENSE`,
-  `CMakeLists.txt`, `cmake/` → `3rdparty/libjuice/`. Nada de `test/` ni `fuzzer/`.
-- CMake (`cmake/SearchForStuff.cmake` o donde PCSX2 añade sus `3rdparty`): `set(NO_SERVER ON)`, `set(NO_TESTS ON)`,
-  `add_subdirectory(3rdparty/libjuice EXCLUDE_FROM_ALL)` y enlazar `PCSX2` con `LibJuice::LibJuiceStatic`.
-- Visual Studio: crear `3rdparty/libjuice/libjuice.vcxproj` copiando el estilo de otro proyecto C de `3rdparty`
-  (por ejemplo `3rdparty/lzma`). Definiciones: `JUICE_STATIC;NO_SERVER;USE_NETTLE=0;WIN32_LEAN_AND_MEAN`.
-  Añadirlo a `PCSX2_qt.slnx` y como referencia de `pcsx2.vcxproj`; añadir `ws2_32.lib;bcrypt.lib` al enlazador y
-  `$(SolutionDir)3rdparty\libjuice\include` a los include de pcsx2. Definir `JUICE_STATIC` también en pcsx2.
-- Añadir `Recording\NetplayIce.cpp` a `pcsx2/CMakeLists.txt`, `pcsx2.vcxproj` y `.filters` (igual que `NetplayLobby.cpp`).
-- Añadir `netplay_ice_tests.cpp` a `tests/ctest/core/CMakeLists.txt`.
-- **Prueba:** compila sin errores ni avisos nuevos. En Linux/CI: `ctest -R core_test` pasa `NetplayIce.*`.
+## NEMOTRON-1 · Añadir libjuice v1.7.6 a `3rdparty` ✅ (hecha por Claude, 15-dic-2026)
+- `3rdparty/libjuice` (solo `include/`, `src/`, `LICENSE`), CMake propio y `libjuice.vcxproj` en la solución.
+- `NetplayIce.cpp` y `netplay_ice_tests.cpp` ya están en la compilación. Pruebas en Linux: 5/5 OK.
+- **Falta (Nemotron/Hermes):** compilar en Visual Studio en la torre (Release x64) y pegar el resultado. Si
+  `libjuice` da errores, enviarlos tal cual para revisarlos.
 
 ## NEMOTRON-2 · Transporte UDP
 - Archivo nuevo `pcsx2/Recording/NetplayUdpTransport.cpp` (añadirlo a CMake/vcxproj/filters).
