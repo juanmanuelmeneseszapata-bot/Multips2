@@ -1,0 +1,16 @@
+name = "multips2-lobby"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "LOBBY_ROOM"
+class_name = "LobbyRoom"
+
+# El plan gratuito exige Durable Objects con almacenamiento SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LobbyRoom"]
+
+# Opcional (relé TURN para NAT difíciles). Se configuran como secretos, nunca aquí:
+#   npx wrangler secret put TURN_KEY_ID
+#   npx wrangler secret put TURN_KEY_API_TOKEN

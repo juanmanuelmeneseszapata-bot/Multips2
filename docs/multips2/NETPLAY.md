@@ -43,6 +43,10 @@ Recomendado: zona muerta del stick (`Deadzone`) en `0.15` para que el cursor no 
 4. Cuando se conectan aparece `Netplay: conectado` y el juego arranca en los dos PCs a la vez.
 5. En el juego, el Jugador 2 se une como en una consola real (por ejemplo, pulsando **Start** en la pantalla de selección de jugadores).
 
+## Por internet
+- **Hoy:** instala [Tailscale](https://tailscale.com) en los dos PCs (gratis), entra con la misma cuenta y usa `join:<IP de Tailscale del anfitrión>:2626` (la IP empieza por `100.`).
+- **En desarrollo (fase 5):** sala con código (`sala` / `sala:K7P-Q2M`), sin instalar nada más. Ver [FASE5-INTERNET.md](FASE5-INTERNET.md).
+
 ## Si algo falla
 | Problema | Solución |
 |---|---|

@@ -376,6 +376,8 @@
     <ClCompile Include="Recording\InputRecordingControls.cpp" />
     <ClCompile Include="Recording\InputRecordingFile.cpp" />
     <ClCompile Include="Recording\Netplay.cpp" />
+    <ClCompile Include="Recording\NetplayLobby.cpp" />
+    <ClCompile Include="Recording\NetplayRoomCode.cpp" />
     <ClCompile Include="Recording\PadData.cpp" />
     <ClCompile Include="Recording\Utilities\InputRecordingLogger.cpp" />
     <ClCompile Include="SIO\Memcard\MemoryCardFile.cpp" />
@@ -825,6 +827,10 @@
     <ClInclude Include="Recording\InputRecordingControls.h" />
     <ClInclude Include="Recording\InputRecordingFile.h" />
     <ClInclude Include="Recording\Netplay.h" />
+    <ClInclude Include="Recording\NetplayIce.h" />
+    <ClInclude Include="Recording\NetplayLobby.h" />
+    <ClInclude Include="Recording\NetplayRoomCode.h" />
+    <ClInclude Include="Recording\NetplayTransport.h" />
     <ClInclude Include="Recording\PadData.h" />
     <ClInclude Include="Recording\Utilities\InputRecordingLogger.h" />
     <ClInclude Include="ShaderCacheVersion.h" />

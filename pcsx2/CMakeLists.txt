@@ -972,6 +972,8 @@ set(pcsx2RecordingSources
 	${rec_src}/InputRecordingControls.cpp
 	${rec_src}/InputRecordingFile.cpp
 	${rec_src}/Netplay.cpp
+	${rec_src}/NetplayLobby.cpp
+	${rec_src}/NetplayRoomCode.cpp
 	${rec_src}/PadData.cpp
 	${rec_src}/Utilities/InputRecordingLogger.cpp
 )
@@ -982,6 +984,10 @@ set(pcsx2RecordingHeaders
 	${rec_src}/InputRecordingControls.h
 	${rec_src}/InputRecordingFile.h
 	${rec_src}/Netplay.h
+	${rec_src}/NetplayIce.h
+	${rec_src}/NetplayLobby.h
+	${rec_src}/NetplayRoomCode.h
+	${rec_src}/NetplayTransport.h
 	${rec_src}/PadData.h
 	${rec_src}/Utilities/InputRecordingLogger.h
 )
