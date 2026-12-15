@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <array>
+#include <vector>
 
 #include "Recording/Netplay.h"
+#include "Recording/NetplayTransport.h"
 #include "Recording/PadData.h"
 #include "Host.h"
 #include "SIO/Pad/Pad.h"
@@ -17,26 +19,13 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <string>
-
-#ifdef _WIN32
-#include <winsock2.h>
-#include <ws2tcpip.h>
-using socket_t = SOCKET;
-static constexpr socket_t BAD_SOCKET = INVALID_SOCKET;
-#else
-#include <arpa/inet.h>
-#include <fcntl.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <unistd.h>
-using socket_t = int;
-static constexpr socket_t BAD_SOCKET = -1;
-#endif
 
 // needs proper testing: lockstep netplay, first iteration.
 namespace Netplay
 {
+
 	using Input = std::array<u8, 18>;
 
 	static constexpr u32 MAGIC = 0x3253504D; // "MPS2"
@@ -65,12 +54,10 @@ namespace Netplay
 
 	static State s_state = State::Uninitialized;
 	static bool s_is_host = false;
-	static bool s_peer_known = false;
 	static bool s_got_first_packet = false;
 	static u32 s_delay = 3;
 	static u32 s_frame = 0;
-	static socket_t s_socket = BAD_SOCKET;
-	static sockaddr_in s_peer = {};
+	static std::unique_ptr<Transport> s_transport;
 	static std::map<u32, Input> s_local;
 	static std::map<u32, Input> s_remote;
 	// Real (physical) state of each pad before we overrode it, see BeforePoll().
@@ -97,50 +84,15 @@ namespace Netplay
 			std::get<1>(d.m_l1), std::get<1>(d.m_r1), std::get<1>(d.m_l2), std::get<1>(d.m_r2)};
 	}
 
-	static void CloseSocket()
-	{
-		if (s_socket == BAD_SOCKET)
-			return;
-#ifdef _WIN32
-		closesocket(s_socket);
-#else
-		close(s_socket);
-#endif
-		s_socket = BAD_SOCKET;
-	}
 
 	static void Disable(const std::string& reason)
 	{
 		Console.Error("Multips2 netplay: %s", reason.c_str());
 		Host::AddKeyedOSDMessage("Multips2Netplay", "Netplay: " + reason, 10.0f);
-		CloseSocket();
+		s_transport.reset();
 		s_state = State::Disabled;
 	}
 
-	static bool OpenSocket(u16 bind_port)
-	{
-#ifdef _WIN32
-		WSADATA wsa;
-		if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
-			return false;
-#endif
-		s_socket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-		if (s_socket == BAD_SOCKET)
-			return false;
-
-#ifdef _WIN32
-		u_long nonblocking = 1;
-		ioctlsocket(s_socket, FIONBIO, &nonblocking);
-#else
-		fcntl(s_socket, F_SETFL, fcntl(s_socket, F_GETFL, 0) | O_NONBLOCK);
-#endif
-
-		sockaddr_in addr = {};
-		addr.sin_family = AF_INET;
-		addr.sin_addr.s_addr = htonl(INADDR_ANY);
-		addr.sin_port = htons(bind_port);
-		return bind(s_socket, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0;
-	}
 
 	static void Initialize()
 	{
@@ -153,11 +105,14 @@ namespace Netplay
 			s_delay = static_cast<u32>(std::clamp(std::atoi(d), 1, 30));
 
 		const std::string spec(cfg);
-		u16 bind_port = 0;
 		if (spec.rfind("host:", 0) == 0)
 		{
 			s_is_host = true;
-			bind_port = static_cast<u16>(std::atoi(spec.c_str() + 5));
+			const u16 bind_port = static_cast<u16>(std::atoi(spec.c_str() + 5));
+			std::string err;
+			s_transport = CreateUdpTransport(bind_port, "", 0, &err);
+			if (!s_transport)
+				return Disable(err);
 		}
 		else if (spec.rfind("join:", 0) == 0)
 		{
@@ -166,19 +121,17 @@ namespace Netplay
 			const size_t colon = rest.rfind(':');
 			if (colon == std::string::npos)
 				return Disable("formato invalido, usa join:<ip>:<puerto>");
-			s_peer.sin_family = AF_INET;
-			s_peer.sin_port = htons(static_cast<u16>(std::atoi(rest.c_str() + colon + 1)));
-			if (inet_pton(AF_INET, rest.substr(0, colon).c_str(), &s_peer.sin_addr) != 1)
-				return Disable("IP invalida");
-			s_peer_known = true;
+			const std::string ip = rest.substr(0, colon);
+			const u16 port = static_cast<u16>(std::atoi(rest.c_str() + colon + 1));
+			std::string err;
+			s_transport = CreateUdpTransport(0, ip, port, &err);
+			if (!s_transport)
+				return Disable(err);
 		}
 		else
 		{
 			return Disable("MULTIPS2_NETPLAY debe empezar con host: o join:");
 		}
-
-		if (!OpenSocket(bind_port))
-			return Disable("no se pudo abrir el puerto UDP");
 
 		if (Pad::GetPad(1, 0)->GetType() == Pad::ControllerType::NotConnected)
 			Console.Warning("Multips2 netplay: el Mando 2 esta desconectado en la configuracion; ponlo como DualShock 2.");
@@ -196,7 +149,7 @@ namespace Netplay
 
 	static void SendInputs()
 	{
-		if (!s_peer_known || s_local.empty())
+		if (s_local.empty())
 			return;
 
 		const u32 last = s_local.rbegin()->first;
@@ -217,38 +170,26 @@ namespace Netplay
 			hdr.count++;
 		}
 		std::memcpy(buf, &hdr, sizeof(hdr));
-		sendto(s_socket, reinterpret_cast<const char*>(buf), static_cast<int>(off), 0,
-			reinterpret_cast<const sockaddr*>(&s_peer), sizeof(s_peer));
+		s_transport->Send(buf, off);
 	}
 
 	static void ReceiveInputs()
 	{
-		u8 buf[1500];
-		for (;;)
+		std::vector<u8> pkt;
+		while (s_transport && s_transport->Receive(&pkt))
 		{
-			sockaddr_in from = {};
-			socklen_t from_len = sizeof(from);
-			const int len = static_cast<int>(recvfrom(s_socket, reinterpret_cast<char*>(buf), sizeof(buf), 0,
-				reinterpret_cast<sockaddr*>(&from), &from_len));
-			if (len <= 0)
-				return;
-			if (len < static_cast<int>(sizeof(PacketHeader)))
+			if (pkt.size() < sizeof(PacketHeader))
 				continue;
 
 			PacketHeader hdr;
-			std::memcpy(&hdr, buf, sizeof(hdr));
+			std::memcpy(&hdr, pkt.data(), sizeof(hdr));
 			if (hdr.magic != MAGIC)
 				continue;
 			if (hdr.version != PROTOCOL_VERSION)
 				return Disable("el otro PC usa otra version de Multips2");
-			if (len < static_cast<int>(sizeof(PacketHeader) + hdr.count * sizeof(Input)))
+			if (pkt.size() < sizeof(PacketHeader) + hdr.count * sizeof(Input))
 				continue;
 
-			if (!s_peer_known)
-			{
-				s_peer = from;
-				s_peer_known = true;
-			}
 			if (!s_got_first_packet)
 			{
 				s_got_first_packet = true;
@@ -259,7 +200,7 @@ namespace Netplay
 			for (u32 i = 0; i < hdr.count; i++)
 			{
 				Input in;
-				std::memcpy(in.data(), buf + sizeof(PacketHeader) + i * sizeof(Input), sizeof(Input));
+				std::memcpy(in.data(), pkt.data() + sizeof(PacketHeader) + i * sizeof(Input), sizeof(Input));
 				s_remote.emplace(hdr.first_frame + i, in);
 			}
 		}
@@ -303,6 +244,8 @@ namespace Netplay
 				ReceiveInputs();
 				if (s_state != State::Running)
 					return;
+				if (s_transport->HasFailed())
+					return Disable("se perdio la conexion con el otro PC");
 				if (auto it = s_remote.find(frame); it != s_remote.end())
 				{
 					remote_now = it->second;
@@ -344,9 +287,8 @@ namespace Netplay
 	void Shutdown()
 	{
 		s_have_real = false;
-		CloseSocket();
+		s_transport.reset();
 		s_state = State::Uninitialized;
-		s_peer_known = false;
 		s_got_first_packet = false;
 	}
 
