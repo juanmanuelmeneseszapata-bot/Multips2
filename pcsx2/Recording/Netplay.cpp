@@ -25,7 +25,6 @@
 // needs proper testing: lockstep netplay, first iteration.
 namespace Netplay
 {
-
 	using Input = std::array<u8, 18>;
 
 	static constexpr u32 MAGIC = 0x3253504D; // "MPS2"
@@ -84,7 +83,6 @@ namespace Netplay
 			std::get<1>(d.m_l1), std::get<1>(d.m_r1), std::get<1>(d.m_l2), std::get<1>(d.m_r2)};
 	}
 
-
 	static void Disable(const std::string& reason)
 	{
 		Console.Error("Multips2 netplay: %s", reason.c_str());
@@ -92,7 +90,6 @@ namespace Netplay
 		s_transport.reset();
 		s_state = State::Disabled;
 	}
-
 
 	static void Initialize()
 	{
