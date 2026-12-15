@@ -975,6 +975,7 @@ set(pcsx2RecordingSources
 	${rec_src}/NetplayIce.cpp
 	${rec_src}/NetplayLobby.cpp
 	${rec_src}/NetplayRoomCode.cpp
+	${rec_src}/NetplayUdpTransport.cpp
 	${rec_src}/PadData.cpp
 	${rec_src}/Utilities/InputRecordingLogger.cpp
 )

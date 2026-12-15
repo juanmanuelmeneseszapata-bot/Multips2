@@ -380,6 +380,7 @@
     <ClCompile Include="Recording\NetplayIce.cpp" />
     <ClCompile Include="Recording\NetplayLobby.cpp" />
     <ClCompile Include="Recording\NetplayRoomCode.cpp" />
+    <ClCompile Include="Recording\NetplayUdpTransport.cpp" />
     <ClCompile Include="Recording\PadData.cpp" />
     <ClCompile Include="Recording\Utilities\InputRecordingLogger.cpp" />
     <ClCompile Include="SIO\Memcard\MemoryCardFile.cpp" />
