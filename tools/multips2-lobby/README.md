@@ -8,6 +8,8 @@ red de los dos PCs durante unos minutos; **la partida nunca pasa por aquí**.
 - Plan gratuito de Cloudflare: 100.000 peticiones/día. Una conexión usa entre 10 y 600 (el anfitrión pregunta una vez por segundo mientras espera).
 - Opcional: relé TURN de Cloudflare para redes que no permiten conexión directa (1.000 GB/mes gratis).
 
+**Servidor oficial de Multips2:** `https://multips2-lobby.multips2-jmmz.workers.dev` (publicado el 15-dic-2026).
+
 ## Probar en tu PC (sin cuenta)
 ```sh
 cd tools/multips2-lobby

@@ -70,9 +70,9 @@ Orden: 1 → 2 → 3 → 4 → 5 → (7 en paralelo, la hace el usuario) → 8 �
   `MULTIPS2_DELAY` sigue mandando si está puesto.
 - **Prueba:** LAN → 2. Con datos móviles anotar el valor elegido y si se siente bien.
 
-## TAREA DEL USUARIO-7 · Publicar el servidor de salas (10 minutos)
-- Seguir `tools/multips2-lobby/README.md` → “Publicarlo”. Necesita una cuenta gratuita de Cloudflare.
-- Poner la URL en `DEFAULT_LOBBY_URL`. Opcional: clave TURN.
+## TAREA DEL USUARIO-7 · Publicar el servidor de salas ✅ (15-dic-2026)
+- Publicado en `https://multips2-lobby.multips2-jmmz.workers.dev` y puesto en `DEFAULT_LOBBY_URL`.
+- Pendiente opcional: clave TURN (ver `tools/multips2-lobby/README.md`).
 
 ## NEMOTRON-8 · Prueba real por internet
 - Torre en casa (anfitrión) ↔ portátil conectado a los **datos móviles del celular** (invitado).

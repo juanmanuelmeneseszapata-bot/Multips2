@@ -73,7 +73,6 @@ namespace Netplay
 		std::unique_ptr<HTTPDownloader> m_http;
 	};
 
-	// Default lobby. Can be overridden with the environment variable MULTIPS2_LOBBY.
-	// TODO(USUARIO): replace with the real URL after `npx wrangler deploy` (see tools/multips2-lobby/README.md).
-	static constexpr const char* DEFAULT_LOBBY_URL = "https://multips2-lobby.CAMBIAR.workers.dev";
+	// Default lobby (tools/multips2-lobby, deployed 15-dic-2026). Can be overridden with MULTIPS2_LOBBY.
+	static constexpr const char* DEFAULT_LOBBY_URL = "https://multips2-lobby.multips2-jmmz.workers.dev";
 } // namespace Netplay

@@ -26,7 +26,7 @@ set MULTIPS2_NETPLAY=sala:K7P-Q2M
  Anfitrión ◄═══════════════ (3) partida directa PC a PC (UDP, hole punching) ═══════════════► Invitado
            ◄─ ─ ─ ─ ─ ─ ─ ─ (3b) si el NAT no deja: relé TURN de Cloudflare ─ ─ ─ ─ ─ ─ ─ ─►
 ```
-1. **Servidor de salas** (`tools/multips2-lobby`): solo guarda, durante unos minutos, las direcciones de red de cada PC bajo el código. Corre gratis en Cloudflare Workers (100.000 peticiones/día; una conexión usa como mucho unas 600).
+1. **Servidor de salas** (`tools/multips2-lobby`): publicado en `https://multips2-lobby.multips2-jmmz.workers.dev`. solo guarda, durante unos minutos, las direcciones de red de cada PC bajo el código. Corre gratis en Cloudflare Workers (100.000 peticiones/día; una conexión usa como mucho unas 600).
 2. **ICE con libjuice** (`pcsx2/Recording/NetplayIce.*`): cada PC averigua su dirección pública con STUN (`stun.cloudflare.com`, gratis) y prueba a la vez todas las combinaciones: misma red → directa por internet (hole punching) → relé TURN. Se queda con la primera que funciona.
 3. **El lockstep de la fase 2 no cambia**: los mismos paquetes de mandos viajan por la ruta que ICE haya elegido. `Netplay.cpp` pasa a usar una interfaz `Transport` (UDP directo o ICE).
 
